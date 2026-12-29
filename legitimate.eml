@@ -1,0 +1,6 @@
+From: Priya <priya@example.org>
+Subject: Lunch
+Received: from mail.example.org by mx.example.com
+Authentication-Results: mx; spf=pass; dkim=pass; dmarc=pass
+
+Lunch on Friday?

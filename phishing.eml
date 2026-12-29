@@ -1,0 +1,6 @@
+From: Microsoft Support <support@micros0ft-help.top>
+Subject: Final notice
+Authentication-Results: mx; spf=fail; dkim=fail; dmarc=fail
+Content-Type: text/html
+
+<a href="http://198.51.100.7/verify">microsoft.com</a> Reset your password immediately.

@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhishGuard AI</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#00D4FF;--m:#94A3B8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#786bff2b,transparent),#080D18;color:#F1F5F9;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 4vw;background:#0D1525cc;border-bottom:1px solid #ffffff14}h1{font-size:19px;margin:0 auto 0 0}h1 small{display:block;color:var(--m);font:12px system-ui}
+main{padding:20px 4vw;max-width:1200px;margin:auto}button,a.b,input,textarea,select{font:inherit;color:inherit;background:#111D30;border:1px solid #ffffff1f;border-radius:8px;padding:8px 12px;text-decoration:none}button,a.b{cursor:pointer}button:hover,a.b:hover,.on{border-color:var(--c)}.go{background:linear-gradient(100deg,#00D4FF,#786BFF);color:#080D18;font-weight:700}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}.w{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.p{background:#111d30cc;backdrop-filter:blur(8px);border:1px solid #ffffff14;border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}.n{font-size:30px;font-weight:700}
+textarea,.full{width:100%;margin-bottom:8px}#drop{border:2px dashed #786BFF;text-align:center;padding:18px;border-radius:12px;margin-bottom:8px}table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid #ffffff12}tr[data-id]{cursor:pointer}details{border-left:3px solid var(--k);padding:8px 12px;margin:8px 0;background:#0D1525}
+#toast:not(:empty){position:fixed;right:16px;bottom:16px;background:#111D30;border:1px solid var(--c);border-radius:8px;padding:10px 14px}#ring{width:170px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;margin:auto;transition:box-shadow .5s}.bar{height:4px;background:linear-gradient(90deg,transparent,var(--c),transparent);animation:s 1s infinite}@keyframes s{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){.bar{animation:none}}[hidden]{display:none!important}
+@media(min-width:800px){header{position:fixed;inset:0 auto 0 0;width:220px;flex-direction:column;align-items:stretch;border-right:1px solid #ffffff14;border-bottom:0;padding:22px 14px}h1{margin:0 0 18px}header button{text-align:left;background:transparent;border-color:transparent}header button.on{background:linear-gradient(90deg,#00d4ff26,#786bff14);border-color:#00d4ff55}#live{order:9;margin-top:auto}main{margin-left:220px;padding:28px}}
+#dist{height:260px!important}.hop{border-left:2px solid var(--c);padding:0 0 14px 16px;position:relative}.hop:before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif}h1,h2,h3,.n{font-family:'Space Grotesk',system-ui,sans-serif}h2,h3{margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.top h2{font-size:28px;margin:0}
+.hero{display:grid;gap:14px;margin-bottom:14px}@media(min-width:1000px){.hero{grid-template-columns:1.1fr 1fr}.bench{display:grid;grid-template-columns:2fr 1fr;gap:14px}}
+#stats .p{border-top:2px solid var(--k)}#stats .n{color:var(--k);font-size:38px}
+#radar{position:relative;width:min(280px,100%);aspect-ratio:1;margin:auto;border-radius:50%;background:repeating-radial-gradient(circle,#0000 0 32px,#00d4ff33 33px 34px);overflow:hidden}#radar:before{content:"";position:absolute;inset:0;background:conic-gradient(#00d4ff55,#0000 25%);animation:sw 4s linear infinite}#radar i{position:absolute;width:11px;height:11px;border-radius:50%;cursor:pointer;box-shadow:0 0 12px currentColor;background:currentColor}@keyframes sw{to{transform:rotate(360deg)}}
+.chip{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:1px 10px;font-size:12px}#checks li{padding:7px 0;border-bottom:1px solid #ffffff12}.busy li{animation:pu 1s infinite alternate}@keyframes pu{to{color:var(--c)}}@media(prefers-reduced-motion:reduce){#radar:before,.busy li{animation:none}}
+</style>
+<header><h1>PhishGuard AI<small>Detect. Investigate. Neutralize.</small></h1><span id="live">Checking engine</span><button data-v="dash">Command center</button><button data-v="lab">Analysis lab</button><button data-v="intel">Threat intelligence</button><button data-v="url">URL analyzer</button><button data-v="hist">History</button></header>
+<main>
+<section id="dash"><div class="top"><div><h2>Command center</h2>Based on emails analyzed on this machine, samples included</div><button class="go" data-v="lab">New investigation</button></div>
+<div class="g" id="stats"></div><div class="hero"><div class="p"><h3>Case radar</h3><div id="radar"></div><p><small>Each dot is a recent case. Closer to the center means higher risk. Select a dot to open it.</small></p></div><div class="p"><h3>High-risk alerts</h3><table id="alerts"></table></div></div>
+<div class="g w"><div class="p"><h3>Threat distribution</h3><canvas id="dist"></canvas></div><div class="p"><h3>Risk trend</h3><canvas id="trend"></canvas></div></div><div class="p"><h3>Recent investigations</h3><table id="recent"></table></div></section>
+<section id="lab" hidden><div class="top"><div><h2>Investigation workspace</h2>Submit an email to open a case</div></div><div class="bench"><div class="p"><p>New here? Load a sample, press Analyze email, then open each indicator for its evidence.</p>
+<div id="drop">Drop an .eml file here or <input type="file" id="file" accept=".eml"></div>
+<input class="full" id="sender" placeholder="Sender (optional)"><input class="full" id="subject" placeholder="Subject (optional)"><textarea id="headers" rows="3" placeholder="Headers (optional)"></textarea><textarea id="raw" rows="9" placeholder="Paste raw email content"></textarea>
+<button class="go" id="run">Analyze email</button> <button id="clear">Clear</button> <button data-s="phish">Sample phishing email</button> <button data-s="legit">Sample legitimate email</button><div id="load" hidden><p>Analyzing</p><div class="bar"></div></div></div><aside class="p"><h3>What gets checked</h3><ul id="checks"><li>Sender identity<li>SPF, DKIM and DMARC results<li>Links and domains<li>Pressure and credential language<li>Headers and HTML<li>Attachment names and types</ul></aside></div></section>
+<section id="intel" hidden><div class="p"><h2>Threat intelligence</h2><p>Domains seen in your own analyses. Detected locally, not externally verified.</p><input class="full" id="iq" placeholder="Search domain or finding"><div id="il"></div></div></section>
+<section id="url" hidden><div class="p"><input class="full" id="u" placeholder="https://example.com/login"><button class="go" id="ub">Inspect URL</button><p>Static inspection only. The URL is never visited.</p><div id="ur"></div></div></section>
+<section id="hist" hidden><div class="p"><input id="find" placeholder="Search subject, sender, tag"> <select id="sev"><option value="">All severities<option>LOW RISK<option>GUARDED<option>MEDIUM RISK<option>HIGH RISK<option>CRITICAL</select><table id="rows"></table></div></section>
+<section id="rep" hidden></section><p id="toast" role="status"></p></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const L={'LOW RISK':'#22C55E',GUARDED:'#00D4FF','MEDIUM RISK':'#F59E0B','HIGH RISK':'#fb7a3c',CRITICAL:'#EF4444'},S={High:'#EF4444',Medium:'#F59E0B',Low:'#00D4FF'};let H=[],charts={};
+const toast=t=>{$('#toast').textContent=t;setTimeout(()=>$('#toast').textContent='',5000)};
+async function api(u,o){const r=await fetch(u,o),d=await r.json();if(!r.ok)throw Error(d.error);return d}
+const send=(u,b,m='POST')=>api(u,{method:m,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+function chart(id,cfg){if(!window.Chart)return;charts[id]?.destroy();charts[id]=new Chart($('#'+id),cfg)}
+function show(v){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='dash')dash();if(v==='hist')hist();if(v==='intel')api('/api/intel').then(d=>{I=d;intel()}).catch(x=>toast(x.message))}
+let I=[];function intel(){const q=$('#iq').value.toLowerCase();$('#il').innerHTML=I.filter(d=>`${d.domain} ${d.findings}`.toLowerCase().includes(q)).map(d=>`<details style="--k:${d.score>=60?'#EF4444':d.score?'#F59E0B':'#94A3B8'}"><summary>${esc(d.domain)} (static URL score ${d.score})</summary><p>${d.findings.map(esc).join(', ')||'No static indicators'}</p><p>${d.urls.map(esc).join('<br>')}</p>${d.cases.map(c=>`<table><tr data-id="${c}"><td><button>Open case #${c}</button></table>`).join('')}</details>`).join('')||'No domains yet. Analyze an email containing a link.'}
+async function dash(){const d=await api('/api/dashboard');$('#stats').innerHTML=[['Emails analyzed',d.total],['Phishing-likely (60+)',d.phishing],['Low risk',d.safe],['Critical',d.critical],['Average risk',d.average]].map(([a,b],i)=>`<div class="p" style="--k:${['#00D4FF','#fb7a3c','#22C55E','#EF4444','#786BFF'][i]}">${a}<div class="n">${b}</div></div>`).join('');
+const row=x=>`<tr data-id="${x.id}"><td><button>#${x.id}</button><td>${esc(x.subject)||'(no subject)'}<br><small>${esc(x.sender)}</small><td><span class="chip" style="color:${L[x.level]}">${x.score} ${x.level}</span>`;
+$('#recent').innerHTML=d.recent.slice(0,6).map(row).join('')||'<tr><td>No cases yet. Start a new investigation.';
+$('#alerts').innerHTML=d.recent.filter(x=>x.score>=60).slice(0,4).map(row).join('')||'<tr><td>No high-risk cases among recent investigations.';
+$('#radar').innerHTML=d.recent.map((x,i)=>{const a=x.id*2.4,r=46-x.score*.38;return `<i title="#${x.id}: ${x.score}" data-case="${x.id}" style="color:${L[x.level]};left:calc(${50+r*Math.cos(a)}% - 5px);top:calc(${50+r*Math.sin(a)}% - 5px)"></i>`}).join('');
+chart('dist',{type:'doughnut',data:{labels:Object.keys(L),datasets:[{data:Object.keys(L).map(k=>d.levels[k]||0),backgroundColor:Object.values(L),borderWidth:0}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"}},onClick:(e,a)=>{if(a[0]){$('#sev').value=Object.keys(L)[a[0].index];show('hist')}}}});
+const r=[...d.recent].reverse();chart('trend',{type:'line',data:{labels:r.map(x=>'#'+x.id),datasets:[{label:'Risk score',data:r.map(x=>x.score),borderColor:'#786BFF',tension:.3}]},options:{scales:{y:{min:0,max:100}}}})}
+async function hist(){H=await api('/api/history');draw()}
+function draw(){const q=$('#find').value.toLowerCase(),s=$('#sev').value;$('#rows').innerHTML=H.filter(x=>(!s||x.level===s)&&`${x.subject} ${x.sender} ${x.tags}`.toLowerCase().includes(q)).map(x=>`<tr data-id="${x.id}"><td><button>#${x.id}</button><td>${esc(x.subject)||'(no subject)'}<br><small>${esc(x.ts)} ${esc(x.status)}</small><td style="color:${L[x.level]}">${x.score} ${x.level}`).join('')||'<tr><td>No investigations found. Analyze an email to start one.'}
+function report(r){const k=L[r.level];$('#rep').innerHTML=`<div class="g w"><div class="p"><div id="ring"></div><p style="text-align:center">Evidence confidence: ${r.confidence}</p></div><div class="p"><h2>${esc(r.subject)||'(no subject)'}</h2>From ${esc(r.from)}<br>To ${esc(r.to)}<br>Reply-To ${esc(r.reply_to)||'none'}<br>Return-Path ${esc(r.return_path)||'none'}<br>Message-ID ${esc(r.message_id)||'none'}<p>${Object.entries(r.auth_status).map(([a,v])=>`<b style="color:${v==='pass'?'#22C55E':v==='not present'?'#94A3B8':'#EF4444'}">${a.toUpperCase()} ${esc(v)}</b>`).join(' &nbsp; ')}</p><p><small>${r.disclaimer}</small></p></div></div>
+<div class="g w"><div class="p"><canvas id="cats"></canvas></div><div class="p"><h3>Indicators</h3>${r.findings.map(f=>`<details style="--k:${S[f.severity]}"><summary>${esc(f.title)} (+${f.contribution}${f.contribution<f.points?", category limit reached":""})</summary><p>${f.why}</p><p>Evidence: ${esc(f.evidence)}</p><p>Severity: ${f.severity}. Next: ${f.next}</p></details>`).join('')||'No indicators found.'}</div></div>
+<div class="g w"><div class="p"><h3>URLs</h3>${r.url_results.map(u=>`<p>${esc(u.url)}<br><small>${u.findings.map(esc).join(', ')||'No static indicators'}. Reputation: ${u.reputation}</small></p>`).join('')||'None found'}<h3>Email journey (as claimed by headers)</h3>${[...r.received].reverse().map((x,i)=>`<div class="hop"><b>Hop ${i+1}</b><br><small>${esc(x)}</small></div>`).join('')||'<p>No Received headers, so the route cannot be shown.</p>'}</div>
+<div class="p"><h3>Recommended actions</h3><ul>${r.actions.map(a=>`<li>${a}`).join('')}</ul><select id="st">${['Open','Investigating','Closed'].map(s=>`<option ${s===r.status?'selected':''}>${s}`).join('')}</select> <input id="tags" placeholder="Tags" value="${esc(r.tags)}"><textarea id="notes" rows="4" placeholder="Analyst notes">${esc(r.notes)}</textarea><button id="sv">Save notes</button> <button id="del">Delete investigation</button><p>${['pdf','json','csv'].map(f=>`<a class="b" href="/api/report/${r.id}?format=${f}">Download ${f.toUpperCase()}</a>`).join(' ')}</p></div></div>`;
+show('rep');let n=0;const t=setInterval(()=>{n=Math.min(n+2,r.score);$('#ring').style.cssText=`background:radial-gradient(#111D30 62%,transparent 63%),conic-gradient(${k} ${n*3.6}deg,#22304a 0);box-shadow:0 0 30px ${k}55`;$('#ring').innerHTML=`<div class="n">${n}</div>${r.level}`;if(n>=r.score)clearInterval(t)},16);
+chart('cats',{type:'bar',data:{labels:Object.keys(r.categories),datasets:[{label:'Score contribution',data:Object.values(r.categories),backgroundColor:'#00D4FF'}]}});
+$('#sv').onclick=()=>send('/api/history/'+r.id,{status:$('#st').value,notes:$('#notes').value,tags:$('#tags').value},'PATCH').then(()=>toast('Notes saved')).catch(e=>toast(e.message));
+$('#del').onclick=()=>{if($('#del').textContent!=='Confirm delete')return $('#del').textContent='Confirm delete';api('/api/history/'+r.id,{method:'DELETE'}).then(()=>show('hist')).catch(e=>toast(e.message))}}
+const SAMPLE={phish:`From: PayPal Security <alerts@paypa1-check.xyz>
+Reply-To: help@mailbox.top
+To: you@example.com
+Subject: Urgent: account suspended
+Authentication-Results: mx.example.com; spf=fail; dkim=none; dmarc=fail
+
+Verify your account immediately: http://192.0.2.10/login`,legit:`From: Priya <priya@example.org>
+To: you@example.com
+Subject: Lunch on Friday
+Received: from mail.example.org by mx.example.com
+Authentication-Results: mx.example.com; spf=pass; dkim=pass; dmarc=pass
+
+Are you free for lunch on Friday?`};
+document.addEventListener('click',e=>{const t=e.target,v=t.dataset.v,s=t.dataset.s,row=t.closest('tr[data-id]')||(t.dataset.case&&{dataset:{id:t.dataset.case}});if(v)show(v);if(s){$('#clear').click();$('#raw').value=SAMPLE[s];$('#subject').value=''}if(row)api('/api/history/'+row.dataset.id).then(report).catch(x=>toast(x.message))});
+$('#clear').onclick=()=>['raw','sender','subject','headers','file'].forEach(i=>$('#'+i).value='');
+$('#drop').ondragover=e=>e.preventDefault();$('#drop').ondrop=e=>{e.preventDefault();$('#file').files=e.dataTransfer.files};
+$('#run').onclick=async()=>{const f=new FormData();['raw','sender','subject','headers'].forEach(i=>f.append(i,$('#'+i).value));if($('#file').files[0])f.append('file',$('#file').files[0]);$('#load').hidden=false;$('#checks').classList.add('busy');$('#run').disabled=true;try{report(await api('/api/analyze',{method:'POST',body:f}));toast('Analysis complete')}catch(x){toast(x.message)}$('#load').hidden=true;$('#checks').classList.remove('busy');$('#run').disabled=false};
+$('#ub').onclick=()=>send('/api/analyze-url',{url:$('#u').value}).then(u=>$('#ur').innerHTML=`<h3>URL score ${u.score}/100</h3>${esc(u.domain)}, HTTPS: ${u.https?'yes':'no'}<ul>${u.findings.map(x=>`<li>${esc(x)}`).join('')||'<li>No static indicators'}</ul>${u.reputation}`).catch(x=>toast(x.message));
+$('#iq').oninput=intel;$('#find').oninput=$('#sev').onchange=draw;
+if(window.Chart)Chart.defaults.color='#94A3B8';
+api('/api/health').then(()=>$('#live').textContent='🟢 Engine online').catch(()=>$('#live').textContent='🔴 Engine offline');show('dash');
+</script></html>
+<!-- PLAYFUL START -->
+<style>
+#buddy{position:fixed;left:12px;bottom:56px;z-index:20;display:flex;align-items:end;gap:8px;pointer-events:none}
+#buddy b{font-size:42px;animation:bob 2s ease-in-out infinite}
+#buddy span{background:#111D30;border:1px solid #00D4FF;border-radius:14px;padding:8px 12px;max-width:220px}
+#game{background:#111D30;color:#F1F5F9;border:1px solid #786BFF;border-radius:18px;width:min(440px,92vw);padding:22px}
+#game::backdrop{background:#000b}
+.bit{position:fixed;top:-12px;width:9px;height:14px;z-index:30;pointer-events:none;animation:fall 2.2s ease-in forwards}
+.shake{animation:shake .5s 2}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){#buddy b,.shake{animation:none}.bit{display:none}}
+</style>
+<script>
+(() => {
+  const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; document.body.append(e); return e; };
+  const buddy = make('div', 'buddy', `<span role="status"></span><button id="pico" aria-label="Ask Pico for help"><svg viewBox="0 0 80 100" width="86"><path d="M40 18V7" stroke="#786BFF" stroke-width="3"/><circle cx="40" cy="6" r="5" id="tip"/><rect x="10" y="18" width="60" height="44" rx="18" fill="#dbeafe"/><rect x="17" y="27" width="46" height="26" rx="12" fill="#080D18"/><g class="eyes" fill="#00D4FF"><circle cx="30" cy="38" r="4"/><circle cx="50" cy="38" r="4"/></g><path id="mouth" fill="none" stroke="#00D4FF" stroke-width="2.5" stroke-linecap="round"/><rect x="22" y="64" width="36" height="22" rx="9" fill="#786BFF"/><path class="arm" d="M22 69L8 58M58 69l12 9" stroke="#dbeafe" stroke-width="6" stroke-linecap="round"/><path d="M31 85v11M49 85v11" stroke="#dbeafe" stroke-width="8" stroke-linecap="round"/></svg></button>`);
+  let timer;
+  const mood = m => { buddy.querySelector('#mouth').setAttribute('d', { happy: 'M32 45q8 8 16 0', sad: 'M32 49q8-8 16 0', think: 'M34 47h12' }[m]);
+    buddy.querySelector('#tip').setAttribute('fill', { happy: '#22C55E', sad: '#EF4444', think: '#F59E0B' }[m]); };
+  const say = (text, m = 'happy') => { mood(m); const s = buddy.querySelector('span'); s.textContent = text; s.hidden = false; clearTimeout(timer); timer = setTimeout(() => s.hidden = true, 9000); };
+  say("Hi, I'm Pico! Start with Analysis lab, or click me for help.");
+  const guide = { dash: 'This is your command center. Click a radar dot to open a case.', lab: 'Paste an email or try a sample, then press Analyze email.', intel: 'These are domains from your own cases.', url: 'Paste a link. I inspect it without visiting it.', hist: 'Your past cases. Click one to reopen it.' };
+  let page = 'dash';
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, a, summary, tr[data-id], [data-case]'); if (!t || t.closest('#game')) return;
+    const d = t.dataset;
+    if (d.v) { page = d.v; say(guide[page]); }
+    else if (t.id === 'pico') say(guide[page] || 'Open each indicator to see the evidence.');
+    else if (d.s) say(d.s === 'phish' ? 'Suspicious sample loaded. Press Analyze email!' : 'Safe-looking sample loaded. Press Analyze email!');
+    else if (t.id === 'run') say('Checking sender, links and wording...', 'think');
+    else if (t.id === 'clear') say('All cleared. Ready for the next email.');
+    else if (t.id === 'ub') say('Inspecting that address...', 'think');
+    else if (t.id === 'del') say(t.textContent === 'Confirm delete' ? 'Sure? Press again to delete for good.' : 'Deleting that case.', 'sad');
+    else if (t.tagName === 'SUMMARY') say('Read the evidence, then the next step.', 'think');
+    else if (t.tagName === 'A') say('Preparing your report download.');
+  });
+  document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files[0]) say('Got your file. Press Analyze email.'); });
+  const toastBox = document.getElementById('toast');
+  new MutationObserver(() => { const m = toastBox.textContent; if (m && m !== 'Analysis complete') say(m, m === 'Notes saved' ? 'happy' : 'sad'); }).observe(toastBox, { childList: true });
+  new MutationObserver(() => { const r = document.getElementById('ur').innerText; if (r) say(/score 0\//.test(r) ? 'No static warning signs. That is not proof it is safe.' : 'Review these findings before trusting the link.', 'think'); }).observe(document.getElementById('ur'), { childList: true });
+
+  const confetti = () => { for (let i = 0; i < 60; i++) { const c = document.createElement('i'); c.className = 'bit';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:hsl(${Math.random() * 360} 90% 60%);animation-delay:${Math.random() / 2}s`;
+    document.body.append(c); setTimeout(() => c.remove(), 3000); } };
+
+  const rep = document.getElementById('rep');
+  new MutationObserver(() => setTimeout(() => {
+    const t = document.getElementById('ring')?.innerText || '';
+    if (/LOW/.test(t)) { confetti(); say('Few warning signs found. Still stay alert!'); }
+    else if (/HIGH|CRITICAL/.test(t)) { rep.classList.add('shake'); setTimeout(() => rep.classList.remove('shake'), 1100); say('Danger signs! Do not click anything.', 'sad'); }
+    else if (t) say('Something looks off. Check the indicators.', 'think');
+  }, 1500)).observe(rep, { childList: true });
+
+  const cards = [
+    ['"Your account is locked. Send your password in 1 hour."', true, 'Pressure plus a password request.'],
+    ['"Team lunch moved to 1 pm on Friday."', false, 'No link, no request for secrets.'],
+    ['"You won a prize! Pay a small fee to claim it."', true, 'Paying to receive a prize is a classic scam.'],
+    ['"Here are the meeting notes we discussed today."', false, 'Expected and asks for nothing risky.'],
+    ['"CEO here. Buy gift cards now and keep it secret."', true, 'Urgency, secrecy and gift cards.']];
+  let n = 0, points = 0;
+  const game = make('dialog', 'game', '');
+  const draw = note => {
+    const c = cards[n];
+    game.innerHTML = `<h3>Phish or Legit? ⭐ ${points}</h3><p>${note}</p>` + (c
+      ? `<p><b>${c[0]}</b></p><button data-a="1">🎣 Phish</button> <button data-a="0">✅ Legit</button>`
+      : `<p>You scored ${points} out of ${cards.length}.</p><button data-a="again">Play again</button>`) + ' <button data-a="close">Close</button>';
+  };
+  game.onclick = e => {
+    const a = e.target.dataset.a;
+    if (!a) return;
+    if (a === 'close') return game.close();
+    if (a === 'again') { n = points = 0; return draw(''); }
+    const [, phish, why] = cards[n++];
+    const right = (a === '1') === phish;
+    if (right) points++;
+    draw((right ? '🎉 Correct! ' : '🙈 Not quite. ') + why);
+    if (n === cards.length && points === cards.length) { game.close(); confetti(); say('Perfect score!'); }
+  };
+  const btn = document.createElement('button');
+  btn.textContent = '🎮 Phish or Legit';
+  btn.onclick = () => { n = points = 0; draw(''); game.showModal(); };
+  document.querySelector('header').append(btn);
+})();
+</script>
+<style>
+#buddy{left:auto!important;right:8px;bottom:4px!important;flex-direction:column;align-items:flex-end!important;gap:2px!important}
+#pico{pointer-events:auto;background:none;border:0;padding:0;animation:bob 2.5s ease-in-out infinite}
+.eyes{animation:blink 4s infinite;transform-origin:40px 38px}@keyframes blink{96%{transform:scaleY(.1)}}
+#toast:not(:empty){top:16px;bottom:auto!important}main{padding-bottom:170px!important}
+@media(max-width:600px){#pico svg{width:60px}}
+@media(prefers-reduced-motion:reduce){#pico,.eyes{animation:none}}
+</style>
+<!-- PLAYFUL END -->
+<style>#pico{animation:none!important;filter:drop-shadow(0 0 18px #00d4ff55)}#pico canvas{display:block}main{padding-bottom:230px!important}@media(max-width:600px){#pico canvas{width:100px!important;height:118px!important}}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/static/pico3d.js"></script>
